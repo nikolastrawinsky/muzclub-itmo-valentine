@@ -16,14 +16,16 @@ router = Router()
 def _format_message(msg: dict, index: int, total: int) -> str:
     lines: list[str] = []
     if not msg["is_anonymous"]:
-        lines.append(f"@{msg['sender_tag']}")
+        lines.append(f"👤 Отправитель: @{msg['sender_tag']}")
         if msg.get("sender_about"):
-            lines.append(msg["sender_about"])
-    lines.append(msg["text"])
+            lines.append(f"ℹ️ О себе: {msg['sender_about']}")
+    else:
+        lines.append("🎭 Анонимное послание")
+    lines.append(f"\n💬 Послание:\n{msg['text']}")
     return "\n".join(lines)
 
 
-@router.message(F.text == "Послания для меня")
+@router.message(F.text == "📬 Послания для меня")
 async def view_messages(message: Message, state: FSMContext) -> None:
     if not message.from_user or not message.from_user.username:
         return
@@ -40,7 +42,7 @@ async def view_messages(message: Message, state: FSMContext) -> None:
 
     if not messages:
         await message.answer(
-            "Посланий для тебя пока нет. Проверь позже, может что-нибудь ещё придёт :)"
+            "📭 Посланий для тебя пока нет. Проверь позже, может что-нибудь ещё придёт :)"
         )
         return
 
@@ -79,7 +81,7 @@ async def paginate_messages(callback: CallbackQuery, state: FSMContext) -> None:
     if not messages:
         try:
             await callback.message.edit_text(
-                "Посланий для тебя пока нет. Проверь позже, может что-нибудь ещё придёт :)"
+                "📭 Посланий для тебя пока нет. Проверь позже, может что-нибудь ещё придёт :)"
             )
         except Exception:
             pass

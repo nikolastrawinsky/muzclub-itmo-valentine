@@ -16,8 +16,8 @@ def main_menu_keyboard() -> ReplyKeyboardMarkup:
     return ReplyKeyboardMarkup(
         keyboard=[
             [
-                KeyboardButton(text="Выбрать адресата"),
-                KeyboardButton(text="Послания для меня"),
+                KeyboardButton(text="💘 Выбрать адресата"),
+                KeyboardButton(text="📬 Послания для меня"),
             ]
         ],
         resize_keyboard=True,

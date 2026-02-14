@@ -38,7 +38,7 @@ async def _check_registered(message: Message, state: FSMContext) -> bool:
 async def _send_user_list(message: Message, tag: str, page: int) -> None:
     users = await get_all_users_except(tag)
     if not users:
-        await message.answer("Пока нет зарегистрированных пользователей, кроме тебя.")
+        await message.answer("😔 Пока нет зарегистрированных пользователей, кроме тебя.")
         return
 
     total_pages = math.ceil(len(users) / USERS_PER_PAGE)
@@ -48,8 +48,8 @@ async def _send_user_list(message: Message, tag: str, page: int) -> None:
     end = start + USERS_PER_PAGE
     page_users = users[start:end]
 
-    lines = [f"@{u['telegram_tag']} | {u['about']}" for u in page_users]
-    text = "Выбери адресата и напиши его тэг с символом @\n\n" + "\n".join(lines)
+    lines = [f"👤 @{u['telegram_tag']} — {u['about']}" for u in page_users]
+    text = "📋 Выбери адресата и напиши его тэг с символом @\n\n" + "\n".join(lines)
 
     await message.answer(
         text,
@@ -57,7 +57,7 @@ async def _send_user_list(message: Message, tag: str, page: int) -> None:
     )
 
 
-@router.message(F.text == "Выбрать адресата")
+@router.message(F.text == "💘 Выбрать адресата")
 async def choose_recipient(message: Message, state: FSMContext) -> None:
     if not message.from_user or not message.from_user.username:
         return
@@ -95,8 +95,8 @@ async def paginate_users(callback: CallbackQuery, state: FSMContext) -> None:
     end = start + USERS_PER_PAGE
     page_users = users[start:end]
 
-    lines = [f"@{u['telegram_tag']} | {u['about']}" for u in page_users]
-    text = "Выбери адресата и напиши его тэг с символом @\n\n" + "\n".join(lines)
+    lines = [f"👤 @{u['telegram_tag']} — {u['about']}" for u in page_users]
+    text = "📋 Выбери адресата и напиши его тэг с символом @\n\n" + "\n".join(lines)
 
     try:
         await callback.message.edit_text(
@@ -113,7 +113,7 @@ async def process_recipient(message: Message, state: FSMContext) -> None:
     if not message.from_user or not message.from_user.username:
         return
     if not message.text:
-        await message.answer("Пожалуйста, отправь текстовое сообщение с тэгом пользователя (например, @username).\nЧтобы отменить и вернуться в меню, введи /start")
+        await message.answer("⚠️ Пожалуйста, отправь текстовое сообщение с тэгом пользователя (например, @username).\n↩️ Чтобы отменить и вернуться в меню, введи /start")
         return
 
     # Check if user is still registered
@@ -126,25 +126,25 @@ async def process_recipient(message: Message, state: FSMContext) -> None:
 
     text = message.text.strip()
     if not text.startswith("@"):
-        await message.answer("Введи тэг пользователя в формате @username.\nЧтобы отменить и вернуться в меню, введи /start")
+        await message.answer("⚠️ Введи тэг пользователя в формате @username.\n↩️ Чтобы отменить и вернуться в меню, введи /start")
         return
 
     target_tag = text[1:]
     my_tag = message.from_user.username
 
     if target_tag == my_tag:
-        await message.answer("Самому себе отправить послание не получится :)\nЧтобы отменить и вернуться в меню, введи /start")
+        await message.answer("🙃 Самому себе отправить послание не получится :)\n↩️ Чтобы отменить и вернуться в меню, введи /start")
         return
 
     target_user = await get_user_by_tag(target_tag)
     if not target_user:
-        await message.answer("Такого пользователя у нас пока нет.\nЧтобы отменить и вернуться в меню, введи /start")
+        await message.answer("🔍 Такого пользователя у нас пока нет.\n↩️ Чтобы отменить и вернуться в меню, введи /start")
         return
 
     await state.update_data(recipient_tag=target_tag)
     await state.set_state(SendMessage.choosing_anonymity)
     await message.answer(
-        "Твое послание анонимное?",
+        "🎭 Твое послание анонимное?",
         reply_markup=anonymity_keyboard(),
     )
 
@@ -154,7 +154,7 @@ async def anon_yes(callback: CallbackQuery, state: FSMContext) -> None:
     await state.update_data(is_anonymous=True)
     await state.set_state(SendMessage.writing_message)
     if callback.message:
-        await callback.message.answer("Напиши свое послание.")
+        await callback.message.answer("✍️ Напиши свое послание.")
     await callback.answer()
 
 
@@ -163,7 +163,7 @@ async def anon_no(callback: CallbackQuery, state: FSMContext) -> None:
     await state.update_data(is_anonymous=False)
     await state.set_state(SendMessage.writing_message)
     if callback.message:
-        await callback.message.answer("Напиши свое послание.")
+        await callback.message.answer("✍️ Напиши свое послание.")
     await callback.answer()
 
 
@@ -172,7 +172,7 @@ async def process_message_text(message: Message, state: FSMContext) -> None:
     if not message.from_user or not message.from_user.username:
         return
     if not message.text:
-        await message.answer("Пожалуйста, отправь текстовое сообщение.\nЧтобы отменить и вернуться в меню, введи /start")
+        await message.answer("⚠️ Пожалуйста, отправь текстовое сообщение.\n↩️ Чтобы отменить и вернуться в меню, введи /start")
         return
 
     # Check if user is still registered
@@ -184,7 +184,7 @@ async def process_message_text(message: Message, state: FSMContext) -> None:
         return
 
     if len(message.text) > 200:
-        await message.answer("Слишком длинное сообщение, максимум - 50 символов\nЧтобы отменить и вернуться в меню, введи /start")
+        await message.answer("⚠️ Слишком длинное сообщение, максимум - 50 символов\n↩️ Чтобы отменить и вернуться в меню, введи /start")
         return
 
     data = await state.get_data()
@@ -201,17 +201,17 @@ async def process_message_text(message: Message, state: FSMContext) -> None:
         )
     except Exception:
         logger.exception("Failed to create message")
-        await message.answer("Произошла ошибка при отправке послания. Попробуй ещё раз.")
+        await message.answer("❌ Произошла ошибка при отправке послания. Попробуй ещё раз.")
         await state.clear()
         await message.answer(
-            "Выбери, кому отправить послание, или посмотри свои послания",
+            "💌 Выбери, кому отправить послание, или посмотри свои послания",
             reply_markup=main_menu_keyboard(),
         )
         return
 
     await state.clear()
-    await message.answer("Послание отправлено!")
+    await message.answer("✅ Послание отправлено!")
     await message.answer(
-        "Выбери, кому отправить послание, или посмотри свои послания",
+        "💌 Выбери, кому отправить послание, или посмотри свои послания",
         reply_markup=main_menu_keyboard(),
     )

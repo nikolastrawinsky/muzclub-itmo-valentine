@@ -16,14 +16,14 @@ router = Router()
 @router.message(CommandStart())
 async def cmd_start(message: Message, state: FSMContext) -> None:
     if not message.from_user or not message.from_user.username:
-        await message.answer("Для использования бота необходимо иметь username в Telegram.")
+        await message.answer("⚠️ Для использования бота необходимо иметь username в Telegram.")
         return
 
     user = await get_user_by_chat_id(message.chat.id)
     if user:
         await state.clear()
         await message.answer(
-            "Выбери, кому отправить послание, или посмотри свои послания",
+            "💌 Выбери, кому отправить послание, или посмотри свои послания",
             reply_markup=main_menu_keyboard(),
         )
         return
@@ -31,24 +31,24 @@ async def cmd_start(message: Message, state: FSMContext) -> None:
     await state.clear()
     await state.set_state(Registration.waiting_for_about)
     await message.answer(
-        "Напиши свое имя и немного о себе, чтобы другие могли узнать тебя"
+        "✏️ Напиши свое имя и немного о себе, чтобы другие могли узнать тебя"
     )
 
 
 @router.message(Registration.waiting_for_about)
 async def process_about(message: Message, state: FSMContext) -> None:
     if not message.text:
-        await message.answer("Пожалуйста, отправь текстовое сообщение.")
+        await message.answer("⚠️ Пожалуйста, отправь текстовое сообщение.")
         return
 
     if len(message.text) > 50:
-        await message.answer("Слишком длинное сообщение, максимум - 50 символов")
+        await message.answer("⚠️ Слишком длинное сообщение, максимум - 50 символов")
         return
 
     await state.update_data(about=message.text)
     await state.set_state(Registration.confirming)
     await message.answer(
-        f"Твой ввод: {message.text}. Всё верно?",
+        f"📝 Твой ввод: {message.text}. Всё верно?",
         reply_markup=confirm_keyboard(),
     )
 
@@ -64,7 +64,7 @@ async def confirm_yes(callback: CallbackQuery, state: FSMContext) -> None:
     chat_id = callback.message.chat.id
 
     if not tag:
-        await callback.message.answer("Для использования бота необходимо иметь username в Telegram.")
+        await callback.message.answer("⚠️ Для использования бота необходимо иметь username в Telegram.")
         await callback.answer()
         return
 
@@ -72,14 +72,14 @@ async def confirm_yes(callback: CallbackQuery, state: FSMContext) -> None:
         await create_user(tag=tag, chat_id=chat_id, about=about)
     except Exception:
         logger.exception("Failed to create user")
-        await callback.message.answer("Произошла ошибка при регистрации. Попробуй ещё раз: /start")
+        await callback.message.answer("❌ Произошла ошибка при регистрации. Попробуй ещё раз: /start")
         await state.clear()
         await callback.answer()
         return
 
     await state.clear()
     await callback.message.answer(
-        "Выбери, кому отправить послание, или посмотри свои послания",
+        "💌 Выбери, кому отправить послание, или посмотри свои послания",
         reply_markup=main_menu_keyboard(),
     )
     await callback.answer()
@@ -90,6 +90,6 @@ async def confirm_no(callback: CallbackQuery, state: FSMContext) -> None:
     await state.set_state(Registration.waiting_for_about)
     if callback.message:
         await callback.message.answer(
-            "Напиши свое имя и немного о себе, чтобы другие могли узнать тебя"
+            "✏️ Напиши свое имя и немного о себе, чтобы другие могли узнать тебя"
         )
     await callback.answer()

@@ -40,7 +40,7 @@ class RegistrationCheckMiddleware(BaseMiddleware):
                         await state.clear()
                         await state.set_state(Registration.waiting_for_about)
                     await event.answer(
-                        "Напиши свое имя и немного о себе, чтобы другие могли узнать тебя"
+                        "✏️ Напиши свое имя и немного о себе, чтобы другие могли узнать тебя"
                     )
                     return
 
