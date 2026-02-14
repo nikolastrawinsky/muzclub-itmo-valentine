@@ -1,0 +1,11 @@
+[project]
+name = "valentine-admin-api"
+version = "0.1.0"
+description = "Admin REST API for Valentine's Day bot"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.34.0",
+    "asyncpg>=0.30.0",
+    "pydantic-settings>=2.7.0",
+]

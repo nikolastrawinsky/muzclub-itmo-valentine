@@ -1,0 +1,10 @@
+[project]
+name = "valentine-bot"
+version = "0.1.0"
+description = "Telegram bot for Valentine's Day messages exchange"
+requires-python = ">=3.11"
+dependencies = [
+    "aiogram>=3.15.0",
+    "asyncpg>=0.30.0",
+    "pydantic-settings>=2.7.0",
+]

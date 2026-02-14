@@ -1,0 +1,14 @@
+CREATE TABLE IF NOT EXISTS users (
+    id SERIAL PRIMARY KEY,
+    telegram_tag VARCHAR(255) NOT NULL UNIQUE,
+    chat_id BIGINT NOT NULL UNIQUE,
+    about VARCHAR(50) NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS messages (
+    id SERIAL PRIMARY KEY,
+    sender_tag VARCHAR(255) NOT NULL REFERENCES users(telegram_tag) ON DELETE CASCADE,
+    receiver_tag VARCHAR(255) NOT NULL REFERENCES users(telegram_tag) ON DELETE CASCADE,
+    text VARCHAR(200) NOT NULL,
+    is_anonymous BOOLEAN NOT NULL DEFAULT FALSE
+);
